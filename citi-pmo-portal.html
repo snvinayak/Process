@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citi PMO Portal – Process Workstream</title>
+<style>
+  :root {
+    --citi-blue: #003B5C;
+    --citi-red: #E31837;
+    --citi-light-blue: #0070B8;
+    --citi-sky: #E8F4FB;
+    --citi-gold: #C8A951;
+    --bg: #F4F6F9;
+    --card: #FFFFFF;
+    --border: #D0D8E4;
+    --text: #1A2738;
+    --muted: #5A6A7E;
+    --green: #16A34A;
+    --amber: #D97706;
+    --red: #DC2626;
+    --green-bg: #DCFCE7;
+    --amber-bg: #FEF3C7;
+    --red-bg: #FEE2E2;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    background: var(--citi-blue); display: flex; align-items: center;
+    padding: 0 20px; z-index: 100; gap: 16px;
+    border-bottom: 3px solid var(--citi-red);
+  }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 6px; background: var(--citi-red);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark span { color: #fff; font-size: 18px; font-weight: 900; letter-spacing: -1px; }
+  .logo-text { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+  .logo-sub { color: rgba(255,255,255,0.55); font-size: 11px; margin-top: 1px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .header-badge { background: rgba(255,255,255,0.12); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+  .header-user { width: 32px; height: 32px; border-radius: 50%; background: var(--citi-red); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0;
+    width: var(--sidebar-w); background: var(--citi-blue);
+    overflow-y: auto; z-index: 90; padding: 12px 0;
+  }
+  .nav-section { padding: 8px 16px 4px; color: rgba(255,255,255,0.4); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; color: rgba(255,255,255,0.75); cursor: pointer;
+    font-size: 13px; transition: all 0.15s; border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; border-left-color: var(--citi-red); }
+  .nav-icon { width: 18px; font-size: 15px; text-align: center; }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); margin-top: var(--header-h); padding: 24px; min-height: calc(100vh - var(--header-h)); }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 22px; font-weight: 700; color: var(--citi-blue); }
+  .page-subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .page-actions { display: flex; gap: 10px; margin-top: 14px; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--citi-blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-title .ct-icon { font-size: 16px; }
+
+  /* GRID */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+
+  /* STAT CARDS */
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 28px; font-weight: 700; color: var(--citi-blue); margin: 6px 0 4px; }
+  .stat-delta { font-size: 12px; }
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.dn { color: var(--red); }
+
+  /* STATUS BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .badge-green { background: var(--green-bg); color: #166534; }
+  .badge-amber { background: var(--amber-bg); color: #92400E; }
+  .badge-red { background: var(--red-bg); color: #991B1B; }
+  .badge-blue { background: #DBEAFE; color: #1E3A8A; }
+  .badge-gray { background: #F3F4F6; color: #374151; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .dot-red { background: var(--red); }
+
+  /* BUTTONS */
+  .btn {
+    padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--citi-blue); color: #fff; }
+  .btn-primary:hover { background: var(--citi-light-blue); }
+  .btn-red { background: var(--citi-red); color: #fff; }
+  .btn-red:hover { background: #c01530; }
+  .btn-outline { background: transparent; color: var(--citi-blue); border: 1px solid var(--citi-blue); }
+  .btn-outline:hover { background: var(--citi-sky); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--citi-sky); color: var(--citi-blue); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; border-bottom: 1px solid #EEF2F7; font-size: 13px; color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFBFD; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  input, select, textarea {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; color: var(--text); background: #fff;
+    transition: border-color 0.15s; outline: none; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--citi-light-blue); box-shadow: 0 0 0 3px rgba(0,112,184,0.12); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-section-title { font-size: 15px; font-weight: 700; color: var(--citi-blue); border-bottom: 2px solid var(--citi-red); padding-bottom: 8px; margin: 20px 0 16px; }
+
+  /* PROGRESS BAR */
+  .progress-bar { background: #E8EEF5; border-radius: 6px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+  .fill-green { background: var(--green); }
+  .fill-amber { background: var(--amber); }
+  .fill-red { background: var(--red); }
+  .fill-blue { background: var(--citi-light-blue); }
+
+  /* MILESTONE TIMELINE */
+  .milestone { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid #EEF2F7; }
+  .ms-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .ms-done { background: var(--green); }
+  .ms-active { background: var(--citi-light-blue); box-shadow: 0 0 0 3px rgba(0,112,184,0.2); }
+  .ms-pending { background: #D0D8E4; }
+  .ms-late { background: var(--red); }
+  .ms-info { flex: 1; }
+  .ms-title { font-weight: 600; font-size: 13px; }
+  .ms-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .ms-date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* RISK MATRIX */
+  .risk-matrix { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .rm-cell { height: 40px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+  .rm-cell:hover { opacity: 0.85; }
+  .rm-low { background: #DCFCE7; color: #166534; }
+  .rm-med { background: #FEF3C7; color: #92400E; }
+  .rm-high { background: #FEE2E2; color: #991B1B; }
+  .rm-label { display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* RAG SUMMARY */
+  .rag-bar { display: flex; border-radius: 8px; overflow: hidden; height: 24px; margin-bottom: 10px; }
+  .rag-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; transition: flex 0.5s; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 9px 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab.active { color: var(--citi-blue); border-bottom-color: var(--citi-red); }
+  .tab:hover:not(.active) { color: var(--citi-blue); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* NOTIFICATION DOT */
+  .notif { background: var(--citi-red); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 700; margin-left: auto; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* MODAL OVERLAY */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,20,40,0.45); z-index: 200; align-items: center; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; padding: 28px; width: 680px; max-width: 95vw; max-height: 90vh; overflow-y: auto; position: relative; }
+  .modal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--citi-blue); }
+  .modal-close { margin-left: auto; cursor: pointer; font-size: 20px; color: var(--muted); background: none; border: none; }
+
+  /* FOOTER STRIP */
+  .page-footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; }
+
+  /* CHART BAR */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { width: 120px; font-size: 12px; color: var(--muted); text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; background: #E8EEF5; border-radius: 4px; height: 20px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 700; color: #fff; }
+  .bar-num { width: 50px; font-size: 12px; font-weight: 600; color: var(--citi-blue); }
+
+  /* TOOLTIP */
+  .tooltip { position: relative; display: inline-block; }
+  .tooltip-text { visibility: hidden; background: var(--citi-blue); color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 11px; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 50; }
+  .tooltip:hover .tooltip-text { visibility: visible; }
+
+  /* DONUT CHART (CSS) */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .dl-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .dl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark"><span>C</span></div>
+    <div>
+      <div class="logo-text">CITI</div>
+      <div class="logo-sub">PMO Portal — Process Workstream</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-badge">FY 2025</div>
+    <div class="header-badge">🔔 3</div>
+    <div class="header-user">PL</div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showPage('dashboard')">
+    <span class="nav-icon">📊</span> Executive Dashboard
+  </div>
+  <div class="nav-item" onclick="showPage('projects')">
+    <span class="nav-icon">🗂️</span> Project Portfolio
+    <span class="notif">12</span>
+  </div>
+
+  <div class="nav-section">PMI Knowledge Areas</div>
+  <div class="nav-item" onclick="showPage('scope')">
+    <span class="nav-icon">🎯</span> Scope Management
+  </div>
+  <div class="nav-item" onclick="showPage('schedule')">
+    <span class="nav-icon">📅</span> Schedule & Milestones
+  </div>
+  <div class="nav-item" onclick="showPage('cost')">
+    <span class="nav-icon">💰</span> Cost & Benefits
+  </div>
+  <div class="nav-item" onclick="showPage('quality')">
+    <span class="nav-icon">✅</span> Quality Management
+  </div>
+  <div class="nav-item" onclick="showPage('resource')">
+    <span class="nav-icon">👥</span> Resource Management
+  </div>
+  <div class="nav-item" onclick="showPage('communications')">
+    <span class="nav-icon">📢</span> Communications
+  </div>
+  <div class="nav-item" onclick="showPage('risk')">
+    <span class="nav-icon">⚠️</span> Risk Management
+    <span class="notif">4</span>
+  </div>
+  <div class="nav-item" onclick="showPage('procurement')">
+    <span class="nav-icon">🤝</span> Partner Management
+  </div>
+  <div class="nav-item" onclick="showPage('stakeholder')">
+    <span class="nav-icon">🌐</span> Stakeholder Mgmt
+  </div>
+  <div class="nav-item" onclick="showPage('change')">
+    <span class="nav-icon">🔄</span> Change Management
+  </div>
+  <div class="nav-item" onclick="showPage('integration')">
+    <span class="nav-icon">🔗</span> Integration Mgmt
+  </div>
+
+  <div class="nav-section">Admin</div>
+  <div class="nav-item" onclick="showPage('entry')">
+    <span class="nav-icon">➕</span> New Project Entry
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- =============================== DASHBOARD =============================== -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">Executive Dashboard</div>
+    <div class="page-subtitle">Leadership portfolio view · Last updated: June 2025</div>
+  </div>
+
+  <!-- RAG Summary -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title"><span class="ct-icon">🚦</span> Portfolio RAG Status</div>
+    <div class="rag-bar">
+      <div class="rag-seg" style="flex:5;background:var(--green);">5</div>
+      <div class="rag-seg" style="flex:4;background:var(--amber);">4</div>
+      <div class="rag-seg" style="flex:3;background:var(--red);">3</div>
+    </div>
+    <div style="display:flex;gap:20px;font-size:12px;margin-top:6px;">
+      <span style="color:var(--green);font-weight:600;">● 5 On Track</span>
+      <span style="color:var(--amber);font-weight:600;">● 4 At Risk</span>
+      <span style="color:var(--red);font-weight:600;">● 3 Critical</span>
+      <span style="color:var(--muted);margin-left:auto;">Total: 12 Flagship Projects</span>
+    </div>
+  </div>
+
+  <!-- KPI Stats -->
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">Total Projects</div>
+      <div class="stat-value">12</div>
+      <div class="stat-delta up">▲ 3 this quarter</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Benefits Realised ($M)</div>
+      <div class="stat-value">$4.2M</div>
+      <div class="stat-delta up">▲ 18% vs target</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Risks</div>
+      <div class="stat-value" style="color:var(--red)">17</div>
+      <div class="stat-delta dn">▼ 4 high priority</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overdue Milestones</div>
+      <div class="stat-value" style="color:var(--amber)">6</div>
+      <div class="stat-delta dn">▼ needs attention</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Projects by Team -->
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">🏢</span> Projects by Team</div>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">Operations</div><div class="bar-track"><div class="bar-fill fill-blue" style="width:80%">4</div></div><div class="bar-num">$1.8M</div></div>
+        <div class="bar-row"><div class="bar-label">Technology</div><div class="bar-track"><div class="bar-fill fill-blue" style="width:60%">3</div></div><div class="bar-num">$1.2M</div></div>
+        <div class="bar-row"><div class="bar-label">Finance</div><div class="bar-track"><div class="bar-fill fill-blue" style="width:40%">2</div></div><div class="bar-num">$0.7M</div></div>
+        <div class="bar-row"><div class="bar-label">Risk & Compliance</div><div class="bar-track"><div class="bar-fill fill-blue" style="width:40%">2</div></div><div class="bar-num">$0.3M</div></div>
+        <div class="bar-row"><div class="bar-label">HR</div><div class="bar-track"><div class="bar-fill fill-blue" style="width:20%">1</div></div><div class="bar-num">$0.2M</div></div>
+      </div>
+    </div>
+
+    <!-- Portfolio Health -->
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">💡</span> PMI Health Scorecard</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Scope</span><span style="font-weight:600;color:var(--green)">87%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-green" style="width:87%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Schedule</span><span style="font-weight:600;color:var(--amber)">64%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-amber" style="width:64%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Cost / Benefits</span><span style="font-weight:600;color:var(--green)">91%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-green" style="width:91%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Risk</span><span style="font-weight:600;color:var(--red)">48%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-red" style="width:48%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Quality</span><span style="font-weight:600;color:var(--green)">78%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-green" style="width:78%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span>Stakeholder</span><span style="font-weight:600;color:var(--amber)">72%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-amber" style="width:72%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flagship Project Summary Table -->
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">⭐</span> Flagship Projects — Leadership View</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Project</th><th>Team</th><th>PM</th><th>Status</th><th>Schedule</th><th>Budget</th><th>Benefits</th><th>End Date</th>
+        </tr></thead>
+        <tbody id="dashboard-table">
+          <tr>
+            <td><strong>ATLAS Core Migration</strong></td>
+            <td>Technology</td><td>J. Patel</td>
+            <td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-green" style="width:75%"></div></div></td>
+            <td>$2.1M</td><td>$800K</td><td>Dec 2025</td>
+          </tr>
+          <tr>
+            <td><strong>OpEx Reduction Wave 2</strong></td>
+            <td>Operations</td><td>S. Chen</td>
+            <td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-green" style="width:90%"></div></div></td>
+            <td>$500K</td><td>$1.2M</td><td>Sep 2025</td>
+          </tr>
+          <tr>
+            <td><strong>Regulatory Reporting Uplift</strong></td>
+            <td>Risk & Compliance</td><td>M. Silva</td>
+            <td><span class="badge badge-amber"><span class="dot dot-amber"></span>Amber</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-amber" style="width:55%"></div></div></td>
+            <td>$1.8M</td><td>$0</td><td>Mar 2026</td>
+          </tr>
+          <tr>
+            <td><strong>Client Onboarding Automation</strong></td>
+            <td>Operations</td><td>R. Kumar</td>
+            <td><span class="badge badge-amber"><span class="dot dot-amber"></span>Amber</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-amber" style="width:40%"></div></div></td>
+            <td>$3.5M</td><td>$600K</td><td>Jun 2026</td>
+          </tr>
+          <tr>
+            <td><strong>Data Lake Modernisation</strong></td>
+            <td>Technology</td><td>A. Thompson</td>
+            <td><span class="badge badge-red"><span class="dot dot-red"></span>Red</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-red" style="width:25%"></div></div></td>
+            <td>$4.0M</td><td>$1.5M</td><td>Nov 2025</td>
+          </tr>
+          <tr>
+            <td><strong>Workforce Analytics Platform</strong></td>
+            <td>HR</td><td>L. Okonkwo</td>
+            <td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td>
+            <td><div class="progress-bar" style="width:120px"><div class="progress-fill fill-green" style="width:68%"></div></div></td>
+            <td>$900K</td><td>$350K</td><td>Jan 2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-footer"><span>Citi PMO Portal · Confidential</span><span>Powered by Process Workstream</span></div>
+</div>
+
+<!-- =============================== PROJECTS =============================== -->
+<div id="page-projects" class="page">
+  <div class="page-header">
+    <div class="page-title">Project Portfolio</div>
+    <div class="page-subtitle">All flagship and key projects across teams</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="showPage('entry')">+ Add Project</button>
+      <select class="btn btn-outline" style="padding:7px 12px;font-size:13px;">
+        <option>All Teams</option><option>Operations</option><option>Technology</option><option>Finance</option><option>Risk & Compliance</option><option>HR</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="stat-card"><div class="stat-label">Flagship Projects</div><div class="stat-value">8</div></div>
+    <div class="stat-card"><div class="stat-label">Key Projects</div><div class="stat-value">4</div></div>
+    <div class="stat-card"><div class="stat-label">Total Value</div><div class="stat-value">$18.4M</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">All Projects</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Project Name</th><th>Type</th><th>Team</th><th>PM</th><th>Start</th><th>End</th><th>Budget</th><th>Benefits / Savings</th><th>RAG</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><strong>ATLAS Core Migration</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>Technology</td><td>J. Patel</td><td>Jan 2025</td><td>Dec 2025</td><td>$2.1M</td><td>$800K/yr</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>OpEx Reduction Wave 2</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>Operations</td><td>S. Chen</td><td>Feb 2025</td><td>Sep 2025</td><td>$500K</td><td>$1.2M/yr</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Regulatory Reporting Uplift</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>Risk & Compliance</td><td>M. Silva</td><td>Mar 2025</td><td>Mar 2026</td><td>$1.8M</td><td>Compliance</td><td><span class="badge badge-amber"><span class="dot dot-amber"></span>Amber</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Client Onboarding Automation</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>Operations</td><td>R. Kumar</td><td>Jan 2025</td><td>Jun 2026</td><td>$3.5M</td><td>$600K/yr</td><td><span class="badge badge-amber"><span class="dot dot-amber"></span>Amber</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Data Lake Modernisation</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>Technology</td><td>A. Thompson</td><td>Apr 2025</td><td>Nov 2025</td><td>$4.0M</td><td>$1.5M/yr</td><td><span class="badge badge-red"><span class="dot dot-red"></span>Red</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Workforce Analytics Platform</strong></td><td><span class="badge badge-blue">Flagship</span></td><td>HR</td><td>L. Okonkwo</td><td>Mar 2025</td><td>Jan 2026</td><td>$900K</td><td>$350K/yr</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Process Automation Hub</strong></td><td><span class="badge badge-gray">Key</span></td><td>Operations</td><td>T. Nguyen</td><td>May 2025</td><td>Feb 2026</td><td>$750K</td><td>$400K/yr</td><td><span class="badge badge-green"><span class="dot dot-green"></span>Green</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          <tr><td><strong>Finance Reconciliation Tool</strong></td><td><span class="badge badge-gray">Key</span></td><td>Finance</td><td>P. Adhikari</td><td>Jun 2025</td><td>Dec 2025</td><td>$300K</td><td>$200K/yr</td><td><span class="badge badge-red"><span class="dot dot-red"></span>Red</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== SCHEDULE =============================== -->
+<div id="page-schedule" class="page">
+  <div class="page-header">
+    <div class="page-title">Schedule & Milestone Management</div>
+    <div class="page-subtitle">Track timelines, milestones and delivery status</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-milestone')">+ Add Milestone</button>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Total Milestones</div><div class="stat-value">34</div></div>
+    <div class="stat-card"><div class="stat-label">On Track</div><div class="stat-value" style="color:var(--green)">21</div></div>
+    <div class="stat-card"><div class="stat-label">At Risk</div><div class="stat-value" style="color:var(--amber)">7</div></div>
+    <div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--red)">6</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">📅</span> ATLAS Core Migration — Milestones</div>
+      <div>
+        <div class="milestone"><div class="ms-dot ms-done"></div><div class="ms-info"><div class="ms-title">Project Kickoff</div><div class="ms-sub">All stakeholders aligned</div></div><div class="ms-date">✓ Jan 15, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-done"></div><div class="ms-info"><div class="ms-title">Requirements Finalised</div><div class="ms-sub">BRD signed off</div></div><div class="ms-date">✓ Feb 28, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-done"></div><div class="ms-info"><div class="ms-title">Design Complete</div><div class="ms-sub">Architecture approved</div></div><div class="ms-date">✓ Apr 10, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-active"></div><div class="ms-info"><div class="ms-title">UAT Phase 1</div><div class="ms-sub">User acceptance testing in progress</div></div><div class="ms-date">🔵 Jun 30, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-pending"></div><div class="ms-info"><div class="ms-title">UAT Phase 2</div><div class="ms-sub">Performance & regression</div></div><div class="ms-date">⬜ Aug 15, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-pending"></div><div class="ms-info"><div class="ms-title">Go-Live</div><div class="ms-sub">Production deployment</div></div><div class="ms-date">⬜ Dec 1, 2025</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">📅</span> Data Lake Modernisation — Milestones</div>
+      <div>
+        <div class="milestone"><div class="ms-dot ms-done"></div><div class="ms-info"><div class="ms-title">Vendor Selection</div><div class="ms-sub">Contract executed</div></div><div class="ms-date">✓ Apr 15, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-late"></div><div class="ms-info"><div class="ms-title">Infrastructure Setup</div><div class="ms-sub">Cloud environment — OVERDUE</div></div><div class="ms-date">🔴 May 30, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-late"></div><div class="ms-info"><div class="ms-title">Data Migration Batch 1</div><div class="ms-sub">Historical data — OVERDUE</div></div><div class="ms-date">🔴 Jun 15, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-pending"></div><div class="ms-info"><div class="ms-title">Data Migration Batch 2</div><div class="ms-sub">Live data pipelines</div></div><div class="ms-date">⬜ Aug 1, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-pending"></div><div class="ms-info"><div class="ms-title">Testing & Validation</div><div class="ms-sub">Data quality gates</div></div><div class="ms-date">⬜ Oct 1, 2025</div></div>
+        <div class="milestone"><div class="ms-dot ms-pending"></div><div class="ms-info"><div class="ms-title">Go-Live</div><div class="ms-sub">Full cutover</div></div><div class="ms-date">⬜ Nov 1, 2025</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Milestones Table -->
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">📋</span> All Milestones — Leadership View</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Milestone</th><th>Due Date</th><th>Owner</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS Core Migration</td><td>UAT Phase 1</td><td>Jun 30, 2025</td><td>J. Patel</td><td><span class="badge badge-blue">In Progress</span></td><td>65% complete</td></tr>
+          <tr><td>Data Lake Modernisation</td><td>Infrastructure Setup</td><td>May 30, 2025</td><td>A. Thompson</td><td><span class="badge badge-red">Overdue</span></td><td>Vendor delays</td></tr>
+          <tr><td>OpEx Reduction Wave 2</td><td>Go-Live</td><td>Sep 30, 2025</td><td>S. Chen</td><td><span class="badge badge-green">On Track</span></td><td>90% complete</td></tr>
+          <tr><td>Regulatory Reporting</td><td>Design Review</td><td>Jul 15, 2025</td><td>M. Silva</td><td><span class="badge badge-amber">At Risk</span></td><td>Resource gap</td></tr>
+          <tr><td>Client Onboarding Auto</td><td>Pilot Launch</td><td>Aug 1, 2025</td><td>R. Kumar</td><td><span class="badge badge-amber">At Risk</span></td><td>Scope change</td></tr>
+          <tr><td>Finance Reconciliation</td><td>Dev Complete</td><td>Aug 15, 2025</td><td>P. Adhikari</td><td><span class="badge badge-red">Overdue</span></td><td>Tech issues</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== RISK =============================== -->
+<div id="page-risk" class="page">
+  <div class="page-header">
+    <div class="page-title">Risk Management</div>
+    <div class="page-subtitle">Identify, assess and mitigate project risks</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-risk')">+ Log Risk</button>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Total Risks</div><div class="stat-value">17</div></div>
+    <div class="stat-card"><div class="stat-label">High</div><div class="stat-value" style="color:var(--red)">4</div></div>
+    <div class="stat-card"><div class="stat-label">Medium</div><div class="stat-value" style="color:var(--amber)">8</div></div>
+    <div class="stat-card"><div class="stat-label">Low</div><div class="stat-value" style="color:var(--green)">5</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">🔢</span> Risk Heat Map</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Impact (rows) vs Likelihood (cols)</div>
+      <div style="display:grid;grid-template-columns:50px repeat(5,1fr);gap:3px;align-items:center;">
+        <div></div><div class="rm-label">1-Rare</div><div class="rm-label">2-Unlikely</div><div class="rm-label">3-Possible</div><div class="rm-label">4-Likely</div><div class="rm-label">5-Almost</div>
+        <div class="rm-label" style="font-size:10px;">5-Critical</div><div class="rm-cell rm-med">5</div><div class="rm-cell rm-high">10</div><div class="rm-cell rm-high">15</div><div class="rm-cell rm-high">20</div><div class="rm-cell rm-high">25</div>
+        <div class="rm-label" style="font-size:10px;">4-Major</div><div class="rm-cell rm-low">4</div><div class="rm-cell rm-med">8</div><div class="rm-cell rm-high">12</div><div class="rm-cell rm-high">16</div><div class="rm-cell rm-high">20</div>
+        <div class="rm-label" style="font-size:10px;">3-Moderate</div><div class="rm-cell rm-low">3</div><div class="rm-cell rm-med">6</div><div class="rm-cell rm-med">9</div><div class="rm-cell rm-high">12</div><div class="rm-cell rm-high">15</div>
+        <div class="rm-label" style="font-size:10px;">2-Minor</div><div class="rm-cell rm-low">2</div><div class="rm-cell rm-low">4</div><div class="rm-cell rm-med">6</div><div class="rm-cell rm-med">8</div><div class="rm-cell rm-high">10</div>
+        <div class="rm-label" style="font-size:10px;">1-Negligible</div><div class="rm-cell rm-low">1</div><div class="rm-cell rm-low">2</div><div class="rm-cell rm-low">3</div><div class="rm-cell rm-low">4</div><div class="rm-cell rm-med">5</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:11px;">
+        <span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:4px;font-weight:600;">Low 1–4</span>
+        <span style="background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:4px;font-weight:600;">Medium 5–11</span>
+        <span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:4px;font-weight:600;">High 12–25</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">🔥</span> Top Risks Requiring Attention</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="border-left:3px solid var(--red);padding:10px 12px;background:var(--red-bg);border-radius:0 6px 6px 0;">
+          <div style="font-weight:600;font-size:13px;">Data Lake: Vendor capacity shortfall</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Impact: High | Likelihood: High | Score: 20</div>
+          <div style="font-size:12px;margin-top:3px;">Owner: A. Thompson | Action: Escalate to procurement</div>
+        </div>
+        <div style="border-left:3px solid var(--red);padding:10px 12px;background:var(--red-bg);border-radius:0 6px 6px 0;">
+          <div style="font-weight:600;font-size:13px;">Regulatory Reporting: Resource gap</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Impact: High | Likelihood: Likely | Score: 16</div>
+          <div style="font-size:12px;margin-top:3px;">Owner: M. Silva | Action: Request contractor</div>
+        </div>
+        <div style="border-left:3px solid var(--amber);padding:10px 12px;background:var(--amber-bg);border-radius:0 6px 6px 0;">
+          <div style="font-weight:600;font-size:13px;">Client Onboarding: Scope creep risk</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Impact: Major | Likelihood: Possible | Score: 12</div>
+          <div style="font-size:12px;margin-top:3px;">Owner: R. Kumar | Action: Change control review</div>
+        </div>
+        <div style="border-left:3px solid var(--amber);padding:10px 12px;background:var(--amber-bg);border-radius:0 6px 6px 0;">
+          <div style="font-weight:600;font-size:13px;">ATLAS: Dependency on legacy API</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Impact: Critical | Likelihood: Unlikely | Score: 10</div>
+          <div style="font-size:12px;margin-top:3px;">Owner: J. Patel | Action: Contingency plan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">📋</span> Risk Register</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Project</th><th>Risk Description</th><th>Category</th><th>Impact</th><th>Likelihood</th><th>Score</th><th>Owner</th><th>Status</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>R-001</td><td>Data Lake</td><td>Vendor capacity shortfall</td><td>External</td><td>High</td><td>Likely</td><td><span class="badge badge-red">20</span></td><td>A.Thompson</td><td>Open</td><td>Escalate</td></tr>
+          <tr><td>R-002</td><td>Reg Reporting</td><td>Resource gap — SME availability</td><td>Resource</td><td>High</td><td>Likely</td><td><span class="badge badge-red">16</span></td><td>M. Silva</td><td>Open</td><td>Contractor</td></tr>
+          <tr><td>R-003</td><td>Client Onboarding</td><td>Scope creep from business</td><td>Scope</td><td>Major</td><td>Possible</td><td><span class="badge badge-amber">12</span></td><td>R. Kumar</td><td>Open</td><td>Change ctrl</td></tr>
+          <tr><td>R-004</td><td>ATLAS</td><td>Legacy API deprecation</td><td>Technical</td><td>Critical</td><td>Unlikely</td><td><span class="badge badge-amber">10</span></td><td>J. Patel</td><td>Monitoring</td><td>Contingency</td></tr>
+          <tr><td>R-005</td><td>Finance Recon</td><td>Integration complexity</td><td>Technical</td><td>Moderate</td><td>Possible</td><td><span class="badge badge-amber">9</span></td><td>P. Adhikari</td><td>Open</td><td>Spike</td></tr>
+          <tr><td>R-006</td><td>OpEx Wave 2</td><td>Change resistance from teams</td><td>People</td><td>Minor</td><td>Likely</td><td><span class="badge badge-green">8</span></td><td>S. Chen</td><td>Mitigated</td><td>Comms plan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== COMMUNICATIONS =============================== -->
+<div id="page-communications" class="page">
+  <div class="page-header">
+    <div class="page-title">Communications Management</div>
+    <div class="page-subtitle">Plan, track and manage stakeholder communications</div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openModal('modal-comms')">+ Add Communication</button></div>
+  </div>
+  <div class="grid-3">
+    <div class="stat-card"><div class="stat-label">Planned This Month</div><div class="stat-value">24</div></div>
+    <div class="stat-card"><div class="stat-label">Sent On-Time</div><div class="stat-value" style="color:var(--green)">20</div></div>
+    <div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-value" style="color:var(--red)">4</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">📢</span> Communications Plan</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Communication Type</th><th>Audience</th><th>Frequency</th><th>Owner</th><th>Next Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS Migration</td><td>Executive Status Report</td><td>C-Suite / MD</td><td>Monthly</td><td>J. Patel</td><td>Jun 30, 2025</td><td><span class="badge badge-green">Sent</span></td></tr>
+          <tr><td>Data Lake</td><td>Escalation Report</td><td>CTO / PMO Lead</td><td>Weekly</td><td>A. Thompson</td><td>Jun 20, 2025</td><td><span class="badge badge-red">Overdue</span></td></tr>
+          <tr><td>OpEx Wave 2</td><td>Steering Committee Deck</td><td>Steering Committee</td><td>Bi-weekly</td><td>S. Chen</td><td>Jun 25, 2025</td><td><span class="badge badge-green">Sent</span></td></tr>
+          <tr><td>Reg Reporting</td><td>Regulator Update</td><td>Compliance Board</td><td>Monthly</td><td>M. Silva</td><td>Jun 30, 2025</td><td><span class="badge badge-amber">In Draft</span></td></tr>
+          <tr><td>Client Onboarding</td><td>Team Newsletter</td><td>All Project Staff</td><td>Monthly</td><td>R. Kumar</td><td>Jun 28, 2025</td><td><span class="badge badge-green">Sent</span></td></tr>
+          <tr><td>Workforce Analytics</td><td>Benefits Update</td><td>HR Leadership</td><td>Quarterly</td><td>L. Okonkwo</td><td>Jul 31, 2025</td><td><span class="badge badge-blue">Scheduled</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== PARTNER MANAGEMENT =============================== -->
+<div id="page-procurement" class="page">
+  <div class="page-header">
+    <div class="page-title">Partner Management</div>
+    <div class="page-subtitle">Manage vendors, contracts and procurement activities</div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openModal('modal-partner')">+ Add Partner</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Active Partners</div><div class="stat-value">9</div></div>
+    <div class="stat-card"><div class="stat-label">Contracts Expiring</div><div class="stat-value" style="color:var(--amber)">3</div></div>
+    <div class="stat-card"><div class="stat-label">Total Contract Value</div><div class="stat-value">$8.2M</div></div>
+    <div class="stat-card"><div class="stat-label">Vendor Issues</div><div class="stat-value" style="color:var(--red)">2</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">🤝</span> Vendor / Partner Register</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Partner Name</th><th>Project</th><th>Type</th><th>Contract Value</th><th>Start</th><th>Expiry</th><th>Performance</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>TechCore Solutions</strong></td><td>ATLAS Migration</td><td>System Integrator</td><td>$1.2M</td><td>Jan 2025</td><td>Mar 2026</td><td><span class="badge badge-green">Good</span></td><td>Active</td></tr>
+          <tr><td><strong>CloudNexus Inc</strong></td><td>Data Lake Modernisation</td><td>Cloud Provider</td><td>$2.5M</td><td>Apr 2025</td><td>Apr 2027</td><td><span class="badge badge-red">Poor</span></td><td>Issue</td></tr>
+          <tr><td><strong>RegTech Partners</strong></td><td>Reg Reporting Uplift</td><td>Consulting</td><td>$800K</td><td>Mar 2025</td><td>Sep 2025</td><td><span class="badge badge-amber">Fair</span></td><td>Expiring</td></tr>
+          <tr><td><strong>AutomateIQ</strong></td><td>Client Onboarding Auto</td><td>Software Vendor</td><td>$600K</td><td>Jan 2025</td><td>Dec 2025</td><td><span class="badge badge-green">Good</span></td><td>Active</td></tr>
+          <tr><td><strong>DataInsight Analytics</strong></td><td>Workforce Analytics</td><td>Analytics Platform</td><td>$350K</td><td>Mar 2025</td><td>Mar 2026</td><td><span class="badge badge-green">Good</span></td><td>Active</td></tr>
+          <tr><td><strong>Process Guild LLP</strong></td><td>OpEx Wave 2</td><td>Management Consulting</td><td>$450K</td><td>Feb 2025</td><td>Oct 2025</td><td><span class="badge badge-green">Good</span></td><td>Expiring</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== QUALITY =============================== -->
+<div id="page-quality" class="page">
+  <div class="page-header">
+    <div class="page-title">Quality Management</div>
+    <div class="page-subtitle">Assurance, control and improvement across projects</div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openModal('modal-quality')">+ Log Quality Issue</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">QA Reviews Done</div><div class="stat-value">18</div></div>
+    <div class="stat-card"><div class="stat-label">Defects Open</div><div class="stat-value" style="color:var(--red)">11</div></div>
+    <div class="stat-card"><div class="stat-label">Defects Closed</div><div class="stat-value" style="color:var(--green)">42</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Quality Score</div><div class="stat-value">78%</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">✅</span> Quality Scores by Project</div>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">ATLAS</div><div class="bar-track"><div class="bar-fill fill-green" style="width:88%">88%</div></div></div>
+        <div class="bar-row"><div class="bar-label">OpEx Wave 2</div><div class="bar-track"><div class="bar-fill fill-green" style="width:92%">92%</div></div></div>
+        <div class="bar-row"><div class="bar-label">Reg Reporting</div><div class="bar-track"><div class="bar-fill fill-amber" style="width:74%">74%</div></div></div>
+        <div class="bar-row"><div class="bar-label">Client Onboarding</div><div class="bar-track"><div class="bar-fill fill-amber" style="width:68%">68%</div></div></div>
+        <div class="bar-row"><div class="bar-label">Data Lake</div><div class="bar-track"><div class="bar-fill fill-red" style="width:52%">52%</div></div></div>
+        <div class="bar-row"><div class="bar-label">Workforce Analytics</div><div class="bar-track"><div class="bar-fill fill-green" style="width:82%">82%</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">🐛</span> Open Defects / Issues</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Project</th><th>Description</th><th>Severity</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Q-014</td><td>Data Lake</td><td>Data loss in batch job</td><td><span class="badge badge-red">Critical</span></td><td>Open</td></tr>
+            <tr><td>Q-015</td><td>Client Onboarding</td><td>Form validation errors</td><td><span class="badge badge-amber">Major</span></td><td>In Fix</td></tr>
+            <tr><td>Q-016</td><td>ATLAS</td><td>API timeout on peak load</td><td><span class="badge badge-amber">Major</span></td><td>In Fix</td></tr>
+            <tr><td>Q-017</td><td>Finance Recon</td><td>Reconciliation mismatch</td><td><span class="badge badge-red">Critical</span></td><td>Open</td></tr>
+            <tr><td>Q-018</td><td>Reg Reporting</td><td>Report formatting issue</td><td><span class="badge badge-green">Minor</span></td><td>Open</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== CHANGE MANAGEMENT =============================== -->
+<div id="page-change" class="page">
+  <div class="page-header">
+    <div class="page-title">Change Management</div>
+    <div class="page-subtitle">Control and track all change requests across the portfolio</div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openModal('modal-change')">+ Raise Change Request</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Total CRs</div><div class="stat-value">23</div></div>
+    <div class="stat-card"><div class="stat-label">Approved</div><div class="stat-value" style="color:var(--green)">14</div></div>
+    <div class="stat-card"><div class="stat-label">Pending Approval</div><div class="stat-value" style="color:var(--amber)">6</div></div>
+    <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value" style="color:var(--red)">3</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">🔄</span> Change Request Register</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>CR ID</th><th>Project</th><th>Description</th><th>Requestor</th><th>Impact</th><th>Schedule Impact</th><th>Cost Impact</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>CR-021</td><td>Client Onboarding</td><td>Add biometric verification module</td><td>R. Kumar</td><td>High</td><td>+6 weeks</td><td>+$120K</td><td><span class="badge badge-amber">Pending</span></td></tr>
+          <tr><td>CR-022</td><td>Data Lake</td><td>Extend migration timeline</td><td>A. Thompson</td><td>High</td><td>+8 weeks</td><td>+$200K</td><td><span class="badge badge-amber">Pending</span></td></tr>
+          <tr><td>CR-023</td><td>ATLAS</td><td>Additional reporting module</td><td>J. Patel</td><td>Medium</td><td>+2 weeks</td><td>+$40K</td><td><span class="badge badge-green">Approved</span></td></tr>
+          <tr><td>CR-024</td><td>Reg Reporting</td><td>Include new regulatory template</td><td>M. Silva</td><td>Low</td><td>None</td><td>+$15K</td><td><span class="badge badge-green">Approved</span></td></tr>
+          <tr><td>CR-025</td><td>OpEx Wave 2</td><td>Expand scope to Asia ops</td><td>S. Chen</td><td>High</td><td>+12 weeks</td><td>+$350K</td><td><span class="badge badge-red">Rejected</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== STAKEHOLDER =============================== -->
+<div id="page-stakeholder" class="page">
+  <div class="page-header">
+    <div class="page-title">Stakeholder Management</div>
+    <div class="page-subtitle">Engage, manage and track stakeholder satisfaction</div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openModal('modal-stakeholder')">+ Add Stakeholder</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Key Stakeholders</div><div class="stat-value">34</div></div>
+    <div class="stat-card"><div class="stat-label">Champions</div><div class="stat-value" style="color:var(--green)">18</div></div>
+    <div class="stat-card"><div class="stat-label">Neutral</div><div class="stat-value" style="color:var(--amber)">10</div></div>
+    <div class="stat-card"><div class="stat-label">Resistors</div><div class="stat-value" style="color:var(--red)">6</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">🌐</span> Stakeholder Register</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Role</th><th>Project(s)</th><th>Interest</th><th>Influence</th><th>Stance</th><th>Engagement Strategy</th></tr></thead>
+        <tbody>
+          <tr><td>CEO Office</td><td>Executive Sponsor</td><td>All Flagship</td><td>High</td><td>High</td><td><span class="badge badge-green">Champion</span></td><td>Monthly briefing</td></tr>
+          <tr><td>CTO</td><td>Tech Authority</td><td>ATLAS, Data Lake</td><td>High</td><td>High</td><td><span class="badge badge-green">Champion</span></td><td>Bi-weekly review</td></tr>
+          <tr><td>CFO</td><td>Financial Oversight</td><td>OpEx, Finance Recon</td><td>High</td><td>High</td><td><span class="badge badge-green">Champion</span></td><td>Monthly financials</td></tr>
+          <tr><td>Compliance Board</td><td>Regulator</td><td>Reg Reporting</td><td>High</td><td>High</td><td><span class="badge badge-amber">Neutral</span></td><td>Monthly reports</td></tr>
+          <tr><td>Operations Head</td><td>Business Owner</td><td>OpEx, Client Onboarding</td><td>High</td><td>Medium</td><td><span class="badge badge-green">Champion</span></td><td>Weekly stand-up</td></tr>
+          <tr><td>IT Infrastructure</td><td>Tech Team</td><td>Data Lake</td><td>Medium</td><td>Medium</td><td><span class="badge badge-red">Resistor</span></td><td>Workshops</td></tr>
+          <tr><td>Ops Staff (300+)</td><td>End Users</td><td>Client Onboarding</td><td>Low</td><td>Low</td><td><span class="badge badge-amber">Neutral</span></td><td>Comms, training</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== SCOPE =============================== -->
+<div id="page-scope" class="page">
+  <div class="page-header">
+    <div class="page-title">Scope Management</div>
+    <div class="page-subtitle">Define, control and validate project scope</div>
+    <div class="page-actions"><button class="btn btn-primary">+ Add Scope Item</button></div>
+  </div>
+  <div class="grid-3">
+    <div class="stat-card"><div class="stat-label">In Scope Items</div><div class="stat-value">87</div></div>
+    <div class="stat-card"><div class="stat-label">Scope Changes</div><div class="stat-value" style="color:var(--amber)">14</div></div>
+    <div class="stat-card"><div class="stat-label">Out of Scope</div><div class="stat-value">23</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Scope Register</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Deliverable</th><th>Category</th><th>Status</th><th>Acceptance Criteria</th><th>Approved</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS</td><td>Core banking API migration</td><td>Technical</td><td><span class="badge badge-green">In Scope</span></td><td>All 42 APIs migrated, tested</td><td>✓</td></tr>
+          <tr><td>ATLAS</td><td>Legacy system decommission</td><td>Technical</td><td><span class="badge badge-green">In Scope</span></td><td>Legacy retired post go-live</td><td>✓</td></tr>
+          <tr><td>Data Lake</td><td>Real-time data pipelines</td><td>Data</td><td><span class="badge badge-amber">Changed</span></td><td>< 5 min latency</td><td>Pending</td></tr>
+          <tr><td>Client Onboarding</td><td>Biometric verification</td><td>Feature</td><td><span class="badge badge-red">Out of Scope</span></td><td>N/A — Phase 2</td><td>✗</td></tr>
+          <tr><td>OpEx Wave 2</td><td>Asia Pacific expansion</td><td>Geo</td><td><span class="badge badge-red">Out of Scope</span></td><td>N/A — Rejected CR-025</td><td>✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== COST & BENEFITS =============================== -->
+<div id="page-cost" class="page">
+  <div class="page-header">
+    <div class="page-title">Cost & Benefits Management</div>
+    <div class="page-subtitle">Track budgets, actual spend and realised savings</div>
+    <div class="page-actions"><button class="btn btn-primary">+ Update Benefits</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Total Portfolio Budget</div><div class="stat-value">$18.4M</div></div>
+    <div class="stat-card"><div class="stat-label">Actual Spend YTD</div><div class="stat-value">$7.1M</div></div>
+    <div class="stat-card"><div class="stat-label">Benefits Realised</div><div class="stat-value" style="color:var(--green)">$4.2M</div></div>
+    <div class="stat-card"><div class="stat-label">Projected Savings (3yr)</div><div class="stat-value">$14.6M</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">💰</span> Benefits & Savings Tracker</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Team</th><th>Budget</th><th>Spent YTD</th><th>Forecast</th><th>Benefits Type</th><th>Annual Saving</th><th>3yr Value</th><th>RAG</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS Migration</td><td>Technology</td><td>$2.1M</td><td>$1.4M</td><td>On Budget</td><td>Cost Avoidance</td><td>$800K</td><td>$2.4M</td><td><span class="badge badge-green">Green</span></td></tr>
+          <tr><td>OpEx Reduction Wave 2</td><td>Operations</td><td>$500K</td><td>$420K</td><td>Under Budget</td><td>Headcount Reduction</td><td>$1.2M</td><td>$3.6M</td><td><span class="badge badge-green">Green</span></td></tr>
+          <tr><td>Client Onboarding Auto</td><td>Operations</td><td>$3.5M</td><td>$1.2M</td><td>Overspend Risk</td><td>Efficiency Gain</td><td>$600K</td><td>$1.8M</td><td><span class="badge badge-amber">Amber</span></td></tr>
+          <tr><td>Data Lake Modernisation</td><td>Technology</td><td>$4.0M</td><td>$800K</td><td>Overspend Risk</td><td>Revenue Enablement</td><td>$1.5M</td><td>$4.5M</td><td><span class="badge badge-red">Red</span></td></tr>
+          <tr><td>Workforce Analytics</td><td>HR</td><td>$900K</td><td>$560K</td><td>On Budget</td><td>Decision Support</td><td>$350K</td><td>$1.05M</td><td><span class="badge badge-green">Green</span></td></tr>
+          <tr><td>Regulatory Reporting</td><td>Risk</td><td>$1.8M</td><td>$700K</td><td>On Budget</td><td>Compliance</td><td>$0</td><td>$0</td><td><span class="badge badge-amber">Amber</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== RESOURCE =============================== -->
+<div id="page-resource" class="page">
+  <div class="page-header">
+    <div class="page-title">Resource Management</div>
+    <div class="page-subtitle">Plan, allocate and track team resources</div>
+    <div class="page-actions"><button class="btn btn-primary">+ Add Resource</button></div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card"><div class="stat-label">Total FTEs Allocated</div><div class="stat-value">86</div></div>
+    <div class="stat-card"><div class="stat-label">Over-allocated</div><div class="stat-value" style="color:var(--red)">12</div></div>
+    <div class="stat-card"><div class="stat-label">Contractors</div><div class="stat-value">18</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Utilisation</div><div class="stat-value">84%</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">👥</span> Resource Allocation by Project</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>PM</th><th>Team FTEs</th><th>Contractors</th><th>Total</th><th>Utilisation</th><th>Gaps</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS Migration</td><td>J. Patel</td><td>12</td><td>4</td><td>16</td><td>92%</td><td>None</td></tr>
+          <tr><td>Data Lake Modernisation</td><td>A. Thompson</td><td>8</td><td>6</td><td>14</td><td>110%</td><td><span class="badge badge-red">2 Architects</span></td></tr>
+          <tr><td>Regulatory Reporting</td><td>M. Silva</td><td>5</td><td>2</td><td>7</td><td>85%</td><td><span class="badge badge-amber">1 SME</span></td></tr>
+          <tr><td>Client Onboarding</td><td>R. Kumar</td><td>10</td><td>3</td><td>13</td><td>88%</td><td>None</td></tr>
+          <tr><td>OpEx Wave 2</td><td>S. Chen</td><td>6</td><td>0</td><td>6</td><td>76%</td><td>None</td></tr>
+          <tr><td>Workforce Analytics</td><td>L. Okonkwo</td><td>4</td><td>2</td><td>6</td><td>80%</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== INTEGRATION =============================== -->
+<div id="page-integration" class="page">
+  <div class="page-header">
+    <div class="page-title">Integration Management</div>
+    <div class="page-subtitle">Coordinate and integrate all project management processes</div>
+  </div>
+  <div class="grid-3">
+    <div class="stat-card"><div class="stat-label">PIDs Approved</div><div class="stat-value">12</div></div>
+    <div class="stat-card"><div class="stat-label">Lessons Learned</div><div class="stat-value">47</div></div>
+    <div class="stat-card"><div class="stat-label">Projects Closed</div><div class="stat-value">2</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="ct-icon">🔗</span> Project Charter & Integration Status</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Project</th><th>Charter Status</th><th>Baseline Set</th><th>Integrated Change</th><th>Phase Gate</th><th>Lessons Captured</th></tr></thead>
+        <tbody>
+          <tr><td>ATLAS Migration</td><td><span class="badge badge-green">Approved</span></td><td>✓</td><td>2 approved</td><td><span class="badge badge-blue">Execute</span></td><td>8</td></tr>
+          <tr><td>Data Lake Modernisation</td><td><span class="badge badge-green">Approved</span></td><td>✓</td><td>1 pending</td><td><span class="badge badge-red">Recovery</span></td><td>5</td></tr>
+          <tr><td>Reg Reporting</td><td><span class="badge badge-green">Approved</span></td><td>✓</td><td>0</td><td><span class="badge badge-blue">Execute</span></td><td>3</td></tr>
+          <tr><td>Client Onboarding</td><td><span class="badge badge-green">Approved</span></td><td>✓</td><td>3 pending</td><td><span class="badge badge-amber">Caution</span></td><td>6</td></tr>
+          <tr><td>OpEx Wave 2</td><td><span class="badge badge-green">Approved</span></td><td>✓</td><td>0</td><td><span class="badge badge-green">Close</span></td><td>11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== NEW PROJECT ENTRY =============================== -->
+<div id="page-entry" class="page">
+  <div class="page-header">
+    <div class="page-title">New Project Entry</div>
+    <div class="page-subtitle">Register a new flagship or key project</div>
+  </div>
+
+  <div class="card">
+    <div class="form-section-title">Project Identification</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project Name *</label><input type="text" placeholder="e.g. ATLAS Core Migration"></div>
+      <div class="form-group"><label>Project Type *</label><select><option>-- Select --</option><option>Flagship</option><option>Key Project</option><option>BAU Initiative</option></select></div>
+      <div class="form-group"><label>Team / Division *</label><select><option>-- Select --</option><option>Operations</option><option>Technology</option><option>Finance</option><option>Risk & Compliance</option><option>HR</option><option>Treasury</option><option>Markets</option></select></div>
+      <div class="form-group"><label>Sub-Team</label><input type="text" placeholder="e.g. Core Banking"></div>
+      <div class="form-group"><label>Project Manager *</label><input type="text" placeholder="Full name"></div>
+      <div class="form-group"><label>Executive Sponsor *</label><input type="text" placeholder="Full name"></div>
+      <div class="form-group full"><label>Project Description *</label><textarea placeholder="Brief description of the project objectives and outcomes..."></textarea></div>
+    </div>
+
+    <div class="form-section-title">Schedule & Dates</div>
+    <div class="form-grid-3">
+      <div class="form-group"><label>Start Date *</label><input type="date"></div>
+      <div class="form-group"><label>Target End Date *</label><input type="date"></div>
+      <div class="form-group"><label>Phase / Stage</label><select><option>Initiation</option><option>Planning</option><option>Execution</option><option>Monitoring</option><option>Closure</option></select></div>
+    </div>
+
+    <div class="form-section-title">Budget & Benefits</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Total Approved Budget ($) *</label><input type="number" placeholder="e.g. 2500000"></div>
+      <div class="form-group"><label>Currency</label><select><option>USD</option><option>GBP</option><option>EUR</option><option>SGD</option><option>HKD</option></select></div>
+      <div class="form-group"><label>Benefits / Savings Type</label><select><option>-- Select --</option><option>Cost Reduction</option><option>Headcount Reduction</option><option>Revenue Enablement</option><option>Risk / Compliance</option><option>Efficiency Gain</option><option>Cost Avoidance</option></select></div>
+      <div class="form-group"><label>Annual Savings Target ($)</label><input type="number" placeholder="e.g. 800000"></div>
+      <div class="form-group full"><label>Benefits Description</label><textarea placeholder="Describe the expected benefits and how they will be measured..."></textarea></div>
+    </div>
+
+    <div class="form-section-title">Initial Risk & Status</div>
+    <div class="form-grid-3">
+      <div class="form-group"><label>Overall RAG Status *</label><select><option>Green</option><option>Amber</option><option>Red</option></select></div>
+      <div class="form-group"><label>Schedule RAG</label><select><option>Green</option><option>Amber</option><option>Red</option></select></div>
+      <div class="form-group"><label>Budget RAG</label><select><option>Green</option><option>Amber</option><option>Red</option></select></div>
+      <div class="form-group full"><label>Status Commentary *</label><textarea placeholder="Provide current status narrative for leadership..."></textarea></div>
+    </div>
+
+    <div class="form-section-title">PMI Knowledge Areas — Initial Assessment</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Scope Defined?</label><select><option>Yes — fully defined</option><option>Partially defined</option><option>Not yet defined</option></select></div>
+      <div class="form-group"><label>Schedule Baselined?</label><select><option>Yes</option><option>In progress</option><option>Not yet</option></select></div>
+      <div class="form-group"><label>Risk Register in place?</label><select><option>Yes</option><option>In progress</option><option>Not yet</option></select></div>
+      <div class="form-group"><label>Comms Plan in place?</label><select><option>Yes</option><option>In progress</option><option>Not yet</option></select></div>
+      <div class="form-group"><label>Stakeholder Map done?</label><select><option>Yes</option><option>In progress</option><option>Not yet</option></select></div>
+      <div class="form-group"><label>Quality Plan in place?</label><select><option>Yes</option><option>In progress</option><option>Not yet</option></select></div>
+    </div>
+
+    <hr class="divider">
+    <div style="display:flex;gap:12px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="showPage('projects')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+</main><!-- END MAIN -->
+
+<!-- =============================== MODALS =============================== -->
+
+<!-- Milestone Modal -->
+<div id="modal-milestone" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Milestone</div>
+      <button class="modal-close" onclick="closeModal('modal-milestone')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project *</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>OpEx Wave 2</option><option>Reg Reporting</option><option>Client Onboarding</option></select></div>
+      <div class="form-group"><label>Milestone Name *</label><input type="text" placeholder="e.g. UAT Phase 1"></div>
+      <div class="form-group"><label>Due Date *</label><input type="date"></div>
+      <div class="form-group"><label>Owner *</label><input type="text" placeholder="Name"></div>
+      <div class="form-group"><label>Status</label><select><option>Not Started</option><option>In Progress</option><option>Complete</option><option>Overdue</option><option>At Risk</option></select></div>
+      <div class="form-group"><label>% Complete</label><input type="number" min="0" max="100" placeholder="0"></div>
+      <div class="form-group full"><label>Notes</label><textarea placeholder="Any notes or blockers..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-milestone')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-milestone')">Save Milestone</button>
+    </div>
+  </div>
+</div>
+
+<!-- Risk Modal -->
+<div id="modal-risk" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Log New Risk</div>
+      <button class="modal-close" onclick="closeModal('modal-risk')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project *</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>OpEx Wave 2</option><option>Reg Reporting</option><option>Client Onboarding</option></select></div>
+      <div class="form-group"><label>Risk Category</label><select><option>Technical</option><option>Resource</option><option>External</option><option>Scope</option><option>Financial</option><option>People</option><option>Regulatory</option></select></div>
+      <div class="form-group full"><label>Risk Description *</label><textarea placeholder="Describe the risk..."></textarea></div>
+      <div class="form-group"><label>Likelihood (1-5)</label><select><option>1 - Rare</option><option>2 - Unlikely</option><option>3 - Possible</option><option>4 - Likely</option><option>5 - Almost Certain</option></select></div>
+      <div class="form-group"><label>Impact (1-5)</label><select><option>1 - Negligible</option><option>2 - Minor</option><option>3 - Moderate</option><option>4 - Major</option><option>5 - Critical</option></select></div>
+      <div class="form-group"><label>Risk Owner *</label><input type="text" placeholder="Name"></div>
+      <div class="form-group"><label>Status</label><select><option>Open</option><option>Monitoring</option><option>Mitigated</option><option>Closed</option></select></div>
+      <div class="form-group full"><label>Mitigation Plan</label><textarea placeholder="Describe the mitigation or contingency plan..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-risk')">Cancel</button>
+      <button class="btn btn-red" onclick="closeModal('modal-risk')">Log Risk</button>
+    </div>
+  </div>
+</div>
+
+<!-- Comms Modal -->
+<div id="modal-comms" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Communication</div>
+      <button class="modal-close" onclick="closeModal('modal-comms')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project *</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>All Projects</option></select></div>
+      <div class="form-group"><label>Communication Type</label><select><option>Status Report</option><option>Steering Committee Deck</option><option>Executive Briefing</option><option>Team Newsletter</option><option>Escalation</option><option>Other</option></select></div>
+      <div class="form-group"><label>Audience *</label><input type="text" placeholder="e.g. C-Suite, PMO Lead"></div>
+      <div class="form-group"><label>Frequency</label><select><option>One-time</option><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option><option>Quarterly</option></select></div>
+      <div class="form-group"><label>Owner</label><input type="text" placeholder="Name"></div>
+      <div class="form-group"><label>Next Due Date</label><input type="date"></div>
+      <div class="form-group full"><label>Notes</label><textarea placeholder="Additional details..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-comms')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-comms')">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Partner Modal -->
+<div id="modal-partner" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Partner / Vendor</div>
+      <button class="modal-close" onclick="closeModal('modal-partner')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Partner Name *</label><input type="text" placeholder="e.g. TechCore Solutions"></div>
+      <div class="form-group"><label>Partner Type</label><select><option>System Integrator</option><option>Software Vendor</option><option>Cloud Provider</option><option>Consulting</option><option>Staffing</option></select></div>
+      <div class="form-group"><label>Project(s)</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>All Projects</option></select></div>
+      <div class="form-group"><label>Contract Value ($)</label><input type="number" placeholder="e.g. 1200000"></div>
+      <div class="form-group"><label>Contract Start</label><input type="date"></div>
+      <div class="form-group"><label>Contract Expiry</label><input type="date"></div>
+      <div class="form-group"><label>Performance Rating</label><select><option>Good</option><option>Fair</option><option>Poor</option></select></div>
+      <div class="form-group"><label>Status</label><select><option>Active</option><option>Expiring</option><option>Issue</option><option>Closed</option></select></div>
+      <div class="form-group full"><label>Notes</label><textarea placeholder="Contract notes, issues, renewal plans..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-partner')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-partner')">Save Partner</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quality Modal -->
+<div id="modal-quality" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Log Quality Issue / Defect</div>
+      <button class="modal-close" onclick="closeModal('modal-quality')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project *</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>Client Onboarding</option></select></div>
+      <div class="form-group"><label>Severity</label><select><option>Critical</option><option>Major</option><option>Minor</option></select></div>
+      <div class="form-group full"><label>Description *</label><textarea placeholder="Describe the defect or quality issue..."></textarea></div>
+      <div class="form-group"><label>Found By</label><input type="text" placeholder="Name / Team"></div>
+      <div class="form-group"><label>Date Found</label><input type="date"></div>
+      <div class="form-group"><label>Assigned To</label><input type="text" placeholder="Name"></div>
+      <div class="form-group"><label>Target Fix Date</label><input type="date"></div>
+      <div class="form-group full"><label>Resolution Plan</label><textarea placeholder="Describe fix approach..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-quality')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-quality')">Log Issue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Modal -->
+<div id="modal-change" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Raise Change Request</div>
+      <button class="modal-close" onclick="closeModal('modal-change')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Project *</label><select><option>ATLAS Migration</option><option>Data Lake</option><option>Reg Reporting</option><option>Client Onboarding</option></select></div>
+      <div class="form-group"><label>Requestor *</label><input type="text" placeholder="Name"></div>
+      <div class="form-group full"><label>Change Description *</label><textarea placeholder="Describe the proposed change..."></textarea></div>
+      <div class="form-group full"><label>Justification / Business Case</label><textarea placeholder="Why is this change needed?"></textarea></div>
+      <div class="form-group"><label>Impact Level</label><select><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div class="form-group"><label>Schedule Impact</label><input type="text" placeholder="e.g. +2 weeks"></div>
+      <div class="form-group"><label>Cost Impact ($)</label><input type="number" placeholder="e.g. 50000"></div>
+      <div class="form-group"><label>Required Decision By</label><input type="date"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-change')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-change')">Submit CR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stakeholder Modal -->
+<div id="modal-stakeholder" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Stakeholder</div>
+      <button class="modal-close" onclick="closeModal('modal-stakeholder')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Name / Group *</label><input type="text" placeholder="e.g. CFO / Finance Board"></div>
+      <div class="form-group"><label>Role *</label><input type="text" placeholder="e.g. Executive Sponsor"></div>
+      <div class="form-group"><label>Project(s)</label><input type="text" placeholder="e.g. ATLAS, Data Lake"></div>
+      <div class="form-group"><label>Interest Level</label><select><option>High</option><option>Medium</option><option>Low</option></select></div>
+      <div class="form-group"><label>Influence Level</label><select><option>High</option><option>Medium</option><option>Low</option></select></div>
+      <div class="form-group"><label>Current Stance</label><select><option>Champion</option><option>Supporter</option><option>Neutral</option><option>Resistor</option><option>Blocker</option></select></div>
+      <div class="form-group full"><label>Engagement Strategy</label><textarea placeholder="How will you engage this stakeholder?"></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-stakeholder')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-stakeholder')">Save Stakeholder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const page = document.getElementById('page-' + id);
+    if (page) page.classList.add('active');
+    event && event.currentTarget && event.currentTarget.classList.add('active');
+    // sync nav item
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+        n.classList.add('active');
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function saveProject() {
+    alert('Project saved successfully! You can view it in the Project Portfolio.');
+    showPage('projects');
+  }
+
+  // Close modals on background click
+  document.querySelectorAll('.modal-bg').forEach(bg => {
+    bg.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
